@@ -191,16 +191,15 @@ export async function restoreAppUserAction(
 }
 
 /**
- * Reset PIN — invokes the reset-user-pin Edge Function which:
- *   1) re-checks caller is super_admin and target != caller
- *   2) calls auth.admin.updateUserById with the new password
- *   3) writes an audit row via log_pin_reset RPC
+ * Reset PIN — super_admin sets a new 6-digit PIN for another user.
+ * Uses the service-role client (same as createAppUserAction) to update the
+ * auth password, then writes an audit row via log_pin_reset.
  */
 export async function resetUserPinAction(
   _prev: ActionResult | null,
   formData: FormData,
 ): Promise<ActionResult> {
-  await requireRole(['super_admin']);
+  const caller = await requireRole(['super_admin']);
 
   const parsed = ResetPinSchema.safeParse({
     id: formData.get('id'),
@@ -216,24 +215,48 @@ export async function resetUserPinAction(
   if (parsed.data.pin !== parsed.data.pin_confirm) {
     return { ok: false, messageKey: 'admin.users.errors.pinMismatch' };
   }
-
-  const supabase = createClient();
-  const { data, error } = await supabase.functions.invoke('reset-user-pin', {
-    body: {
-      target_id: parsed.data.id,
-      new_pin: parsed.data.pin,
-      reason: '',
-    },
-  });
-
-  if (error) {
-    const fnMessage =
-      typeof data === 'object' && data !== null && 'error' in data
-        ? String((data as { error: unknown }).error)
-        : '';
-    return { ok: false, messageKey: rpcErrorMessageKey({ message: fnMessage }) };
+  if (parsed.data.id === caller.id) {
+    return { ok: false, messageKey: 'common.errors.cannotModifySelf' };
   }
 
-  revalidatePath('/admin/users');
-  redirect(`/admin/users/${parsed.data.id}`);
+  const admin = createAdminClient();
+  const { data: target } = await admin
+    .from('app_users')
+    .select('auth_user_id')
+    .eq('id', parsed.data.id)
+    .is('deleted_at', null)
+    .maybeSingle();
+  if (!target?.auth_user_id) {
+    return { ok: false, messageKey: 'common.errors.unknownError' };
+  }
+
+  const { error: authError } = await admin.auth.admin.updateUserById(target.auth_user_id, {
+    password: parsed.data.pin,
+  });
+  if (authError) {
+    return { ok: false, messageKey: 'common.errors.unknownError' };
+  }
+
+  // Audit row (non-blocking: the PIN is already changed).
+  await admin.rpc('log_pin_reset', {
+    p_caller_id: caller.id,
+    p_target_id: parsed.data.id,
+    p_reason: '',
+  });
+
+  // Clear old failed attempts so the user isn't stuck in the 15-min lockout.
+  const { data: targetRow } = await admin
+    .from('app_users')
+    .select('mobile')
+    .eq('id', parsed.data.id)
+    .maybeSingle();
+  if (targetRow?.mobile) {
+    await admin
+      .from('login_attempts')
+      .delete()
+      .eq('mobile', targetRow.mobile)
+      .eq('success', false);
+  }
+
+  return { ok: true };
 }

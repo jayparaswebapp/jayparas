@@ -1511,7 +1511,8 @@
         "title": "Reset PIN",
         "newPinLabel": "New 6-digit PIN",
         "confirmPinLabel": "Confirm PIN",
-        "submit": "Reset PIN"
+        "submit": "Reset PIN",
+        "success": "PIN reset. Tell the user their new PIN."
       },
       "errors": {
         "fullNameRequired": "Full name is required",

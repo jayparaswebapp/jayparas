@@ -6,6 +6,7 @@ import { getServerLocale, pickLocalised } from '@/lib/format/locale';
 import { PageHeader } from '@/components/page-header';
 import { UserForm, type AppUserRole, type LocationOption, type UserFormValues } from '../user-form';
 import { DestructiveActions } from './destructive-actions';
+import { ResetPinForm } from './reset-pin-form';
 
 export const dynamic = 'force-dynamic';
 
@@ -78,9 +79,14 @@ function EditView({
         <>
           <UserForm initial={initial} locations={locations} isSelf={isSelf} />
           {!isSelf ? (
-            <div className="mt-6 border-t border-neutral-200 pt-4">
-              <DestructiveActions userId={initial.id!} isDeleted={false} />
-            </div>
+            <>
+              <div className="mt-6 border-t border-neutral-200 pt-4">
+                <ResetPinForm userId={initial.id!} />
+              </div>
+              <div className="mt-6 border-t border-neutral-200 pt-4">
+                <DestructiveActions userId={initial.id!} isDeleted={false} />
+              </div>
+            </>
           ) : null}
         </>
       )}

@@ -1463,7 +1463,8 @@
         "title": "PIN રીસેટ કરો",
         "newPinLabel": "નવો 6 અંકનો PIN",
         "confirmPinLabel": "PIN ફરી દાખલ કરો",
-        "submit": "PIN રીસેટ કરો"
+        "submit": "PIN રીસેટ કરો",
+        "success": "PIN reset. Tell the user their new PIN."
       },
       "errors": {
         "fullNameRequired": "પૂરું નામ જરૂરી છે",
