@@ -949,14 +949,14 @@
     "fromOrder": "Pending from {order}",
     "pad": {
       "title": "Kite order pad",
-      "intro": "Same as the paper order sheet: type the qty in each box. Grey boxes = not made.",
+      "intro": "Same as the paper order form: type the qty in each box. Grey × = not made.",
       "party": "Party",
       "partyPlaceholder": "— Select party —",
       "partyFirst": "Pick the party first — discounts depend on it.",
       "countIn": "Customer counts in",
       "pieces": "Pieces",
       "boxes": "Boxes",
-      "boxHint": "Type pieces per box for each size (yellow row). The order is saved in pieces.",
+      "boxHint": "Type pieces per box for each size you ordered. The order is saved in pieces.",
       "filterPlaceholder": "Find product (e.g. Bear, Panda)…",
       "product": "Product",
       "cord": "{n} cord",
@@ -969,7 +969,9 @@
       "summary": "{items} items · {pieces} pcs",
       "needBoxSize": "Type pieces per box for the red boxes.",
       "save": "Save order",
-      "saving": "Saving…"
+      "saving": "Saving…",
+      "despatch": "Despatch on date",
+      "despatchNote": "Despatch:"
     }
   },
   "accounting": {

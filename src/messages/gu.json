@@ -968,7 +968,9 @@
       "summary": "{items} items · {pieces} pcs",
       "needBoxSize": "Type pieces per box for the red boxes.",
       "save": "Save order",
-      "saving": "Saving…"
+      "saving": "Saving…",
+      "despatch": "Despatch on date",
+      "despatchNote": "Despatch:"
     }
   },
   "accounting": {
