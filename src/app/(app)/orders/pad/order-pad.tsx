@@ -13,6 +13,7 @@ import type { CustomerOption, SkuOption } from '@/app/(app)/billing/invoices/inv
 import { parseKiteName } from '@/lib/orders/order-pad';
 import { buildKiteSheet, type SheetBlock } from '@/lib/orders/kite-sheet';
 import { saveOrderAction } from '../actions';
+import { PartyPicker } from '@/components/party-picker';
 
 type Mode = 'pcs' | 'box';
 
@@ -293,20 +294,13 @@ export function OrderPad({
           <label htmlFor="pad_customer" className="label-base">
             {t('party')}
           </label>
-          <select
+          <PartyPicker
             id="pad_customer"
             value={customerId}
-            onChange={(e) => setCustomerId(e.target.value)}
-            className="input-base"
-            required
-          >
-            <option value="">{t('partyPlaceholder')}</option>
-            {customers.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.label}
-              </option>
-            ))}
-          </select>
+            onChange={setCustomerId}
+            options={customers}
+            placeholder={t('partyPlaceholder')}
+          />
           {customer?.city ? (
             <p className="mt-1 text-xs text-neutral-600">{customer.city}</p>
           ) : !customerId ? (

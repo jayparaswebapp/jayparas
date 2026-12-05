@@ -60,7 +60,12 @@
       "invalidInput": "Some of the values you entered are not valid.",
       "unknownError": "Something went wrong. Please try again."
     },
-    "selectState": "— Select state —"
+    "selectState": "— Select state —",
+    "partyPicker": {
+      "placeholder": "Type party name or city…",
+      "noMatch": "No party matches. Check the spelling or add the party first.",
+      "clear": "Clear party"
+    }
   },
   "nav": {
     "home": "Home",
@@ -371,7 +376,7 @@
         "editTitle": "Edit draft invoice",
         "headerSection": "Invoice",
         "customerLabel": "Customer",
-        "customerPickerPlaceholder": "— Pick customer —",
+        "customerPickerPlaceholder": "Type party name or city…",
         "customerShortcutHint": "Not in the list? Press Ctrl + A (⌘ + A on Mac) to add a new customer in a new tab.",
         "customerCityLabel": "City",
         "customerCityMissing": "This customer has no city set — add it on the customer page if you need to distinguish same-named buyers.",
@@ -541,7 +546,7 @@
         "createTitle": "New payment",
         "headerSection": "Payment",
         "customerLabel": "Customer",
-        "customerPickerPlaceholder": "— Pick customer —",
+        "customerPickerPlaceholder": "Type party name or city…",
         "paymentDateLabel": "Payment date",
         "methodLabel": "Method",
         "amountLabel": "Amount (₹)",
@@ -884,7 +889,7 @@
       "rakhi": "Rakhi",
       "kite": "Kite",
       "party": "Party",
-      "partyPlaceholder": "Select party",
+      "partyPlaceholder": "Type party name or city…",
       "scanLabel": "Scan / type product code",
       "scanPlaceholder": "Scan or type a code / design name",
       "scanHint": "Scan or pick a product and press Enter. Scanning it again adds one more pack.",
@@ -951,7 +956,7 @@
       "title": "Kite order pad",
       "intro": "Same as the paper order form: type the qty in each box. Grey × = not made.",
       "party": "Party",
-      "partyPlaceholder": "— Select party —",
+      "partyPlaceholder": "Type party name or city…",
       "partyFirst": "Pick the party first — discounts depend on it.",
       "countIn": "Customer counts in",
       "pieces": "Pieces",

@@ -16,6 +16,7 @@ import { EMPTY_KITE_PRICING, kiteDiscountFor, type KitePricing } from '@/lib/bil
 import { useInvoiceDraft } from './use-invoice-draft';
 import { StateSelect } from '@/components/state-select';
 import { canonicalState, normalizeState } from '@/lib/billing/states';
+import { PartyPicker } from '@/components/party-picker';
 
 export type BusinessLine = 'rakhi' | 'kite';
 
@@ -593,20 +594,13 @@ export function InvoiceForm({
             <label htmlFor="customer_id" className="label-base">
               {tForm('customerLabel')}
             </label>
-            <select
+            <PartyPicker
               id="customer_id"
               value={customerId}
-              onChange={(e) => onCustomerChange(e.target.value)}
-              className="input-base"
-              required
-            >
-              <option value="">{tForm('customerPickerPlaceholder')}</option>
-              {customers.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.label}
-                </option>
-              ))}
-            </select>
+              onChange={onCustomerChange}
+              options={customers}
+              placeholder={tForm('customerPickerPlaceholder')}
+            />
             <p className="mt-1 text-xs text-neutral-500">{tForm('customerShortcutHint')}</p>
             {selectedCustomer ? (
               <p className="mt-1 text-xs text-neutral-600">

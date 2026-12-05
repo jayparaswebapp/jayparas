@@ -60,7 +60,12 @@
       "invalidInput": "દાખલ કરેલા કેટલાક મૂલ્યો યોગ્ય નથી.",
       "unknownError": "કઈક ખોટું થયું. ફરી પ્રયત્ન કરો."
     },
-    "selectState": "— Select state —"
+    "selectState": "— Select state —",
+    "partyPicker": {
+      "placeholder": "Type party name or city…",
+      "noMatch": "No party matches. Check the spelling or add the party first.",
+      "clear": "Clear party"
+    }
   },
   "nav": {
     "home": "હોમ",
@@ -371,7 +376,7 @@
         "editTitle": "ડ્રાફ્ટ ઇન્વોઇસ બદલો",
         "headerSection": "ઇન્વોઇસ",
         "customerLabel": "ગ્રાહક",
-        "customerPickerPlaceholder": "— ગ્રાહક પસંદ કરો —",
+        "customerPickerPlaceholder": "Type party name or city…",
         "customerCityLabel": "શહેર",
         "customerCityMissing": "આ ગ્રાહકનું શહેર ભરેલું નથી — સરખા નામના ગ્રાહકો ઓળખવા હોય તો ગ્રાહક પાનામાં ઉમેરો.",
         "invoiceDateLabel": "ઇન્વોઇસ તારીખ",
@@ -540,7 +545,7 @@
         "createTitle": "New payment",
         "headerSection": "Payment",
         "customerLabel": "Customer",
-        "customerPickerPlaceholder": "— Pick customer —",
+        "customerPickerPlaceholder": "Type party name or city…",
         "paymentDateLabel": "Payment date",
         "methodLabel": "Method",
         "amountLabel": "Amount (₹)",
@@ -883,7 +888,7 @@
       "rakhi": "Rakhi",
       "kite": "Kite",
       "party": "Party",
-      "partyPlaceholder": "Select party",
+      "partyPlaceholder": "Type party name or city…",
       "scanLabel": "Scan / type product code",
       "scanPlaceholder": "Scan or type a code / design name",
       "scanHint": "Scan or pick a product and press Enter. Scanning it again adds one more pack.",
@@ -950,7 +955,7 @@
       "title": "Kite order pad",
       "intro": "Same as the paper order sheet: type the qty in each box. Grey boxes = not made.",
       "party": "Party",
-      "partyPlaceholder": "— Select party —",
+      "partyPlaceholder": "Type party name or city…",
       "partyFirst": "Pick the party first — discounts depend on it.",
       "countIn": "Customer counts in",
       "pieces": "Pieces",

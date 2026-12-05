@@ -17,6 +17,7 @@ import type {
 } from '@/app/(app)/billing/invoices/invoice-form';
 import { ScanButton } from '@/app/(app)/billing/invoices/scan-button';
 import { saveOrderAction } from './actions';
+import { PartyPicker } from '@/components/party-picker';
 
 /**
  * One order line. Rate / discount / HSN / GST are worked out from the
@@ -234,20 +235,13 @@ export function OrderForm({
           <label htmlFor="order_customer" className="label-base">
             {t('party')}
           </label>
-          <select
+          <PartyPicker
             id="order_customer"
             value={customerId}
-            onChange={(e) => changeCustomer(e.target.value)}
-            className="input-base"
-            required
-          >
-            <option value="">{t('partyPlaceholder')}</option>
-            {customers.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.label}
-              </option>
-            ))}
-          </select>
+            onChange={changeCustomer}
+            options={customers}
+            placeholder={t('partyPlaceholder')}
+          />
         </div>
       </section>
 

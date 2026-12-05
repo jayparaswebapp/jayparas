@@ -9,6 +9,7 @@ import { formatRupees } from '@/lib/format/locale-shared';
 import type { Locale } from '@/lib/i18n/config';
 import type { ActionResult } from '@/lib/rpc/action-result';
 import { createPaymentAction } from './actions';
+import { PartyPicker } from '@/components/party-picker';
 
 export type PaymentMethod = 'cash' | 'upi' | 'bank_transfer';
 
@@ -193,20 +194,13 @@ export function PaymentForm({
             <label htmlFor="customer_id" className="label-base">
               {tForm('customerLabel')}
             </label>
-            <select
+            <PartyPicker
               id="customer_id"
               value={customerId}
-              onChange={(e) => onCustomerChange(e.target.value)}
-              className="input-base"
-              required
-            >
-              <option value="">{tForm('customerPickerPlaceholder')}</option>
-              {customers.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.label}
-                </option>
-              ))}
-            </select>
+              onChange={onCustomerChange}
+              options={customers}
+              placeholder={tForm('customerPickerPlaceholder')}
+            />
           </div>
 
           <div>
