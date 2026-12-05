@@ -29,16 +29,20 @@ function round2(n: number): number {
  * the main 900 Mtr / 250 Gms / 500 Gms grid, the Name list beside it and
  * the smaller blocks below. Fits the page width — no sideways scrolling.
  * Each box is linked to its product; a product in two boxes shares one qty.
+ * Everything else is listed after the sheet by company (Kite, Ready, Firki…).
  */
 export function OrderPad({
   customers,
   skus,
   kitePricing,
+  companyNames,
   locale,
 }: {
   customers: CustomerOption[];
   skus: SkuOption[];
   kitePricing: KitePricing;
+  /** kite company id → name. */
+  companyNames: Record<string, string>;
   locale: Locale;
 }) {
   const t = useTranslations('orders.pad');
@@ -61,7 +65,11 @@ export function OrderPad({
     s.product_group_id ? kitePricing.groups[s.product_group_id] : undefined;
 
   const sheet = useMemo(
-    () => buildKiteSheet(skus, (s) => groupOf(s)?.name ?? ''),
+    () =>
+      buildKiteSheet(skus, (s) => {
+        const g = groupOf(s);
+        return { company: g ? (companyNames[g.company_id] ?? '') : '', group: g?.name ?? '' };
+      }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [skus, kitePricing],
   );
@@ -257,16 +265,23 @@ export function OrderPad({
   const [main, side, ...rest] = sheet.blocks;
 
   const f = filter.trim().toLowerCase();
-  const others = sheet.others
-    .map((o) => ({
-      ...o,
-      skus: f
-        ? o.skus.filter(
-            (s) => s.design_name.toLowerCase().includes(f) || o.group.toLowerCase().includes(f),
-          )
-        : o.skus,
-    }))
-    .filter((o) => o.skus.length > 0);
+  const others = sheet.others.map((o) => ({
+    company: o.company,
+    groups: o.groups
+      .map((g) => ({
+        group: g.group,
+        skus: f
+          ? g.skus.filter(
+              (s) =>
+                s.design_name.toLowerCase().includes(f) ||
+                g.group.toLowerCase().includes(f) ||
+                o.company.toLowerCase().includes(f),
+            )
+          : g.skus,
+      }))
+      .filter((g) => g.skus.length > 0),
+  }));
+  const anyOther = sheet.others.some((o) => o.groups.length > 0);
 
   return (
     <form action={formAction} className="space-y-3 pb-24">
@@ -365,38 +380,47 @@ export function OrderPad({
         {rest.map((b, i) => renderBlock(b, i + 2))}
       </div>
 
-      {sheet.others.length > 0 ? (
-        <details className="rounded-lg border border-neutral-300 bg-white p-3">
-          <summary className="cursor-pointer text-sm font-semibold text-neutral-900">
-            {t('otherItems')}
-          </summary>
-          <input
-            value={filter}
-            onChange={(e) => setFilter(e.target.value)}
-            placeholder={t('filterPlaceholder')}
-            className="input-base mt-3"
-          />
-          <div className="mt-3 space-y-3">
-            {others.map((o) => (
-              <div key={o.group}>
-                <div className="mb-1 text-xs font-medium uppercase tracking-wide text-neutral-500">
-                  {o.group}
-                </div>
-                <ul className="grid gap-x-4 gap-y-1 sm:grid-cols-2 xl:grid-cols-3">
-                  {o.skus.map((s) => (
-                    <li key={s.id} className="flex items-center gap-2">
-                      <span className="min-w-0 flex-1 truncate text-sm" title={s.design_name}>
-                        {s.design_name}
-                      </span>
-                      <div className="w-16 shrink-0">{qtyInput(s)}</div>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-        </details>
+      {/* After the sheet: every other product, by company — Kite, Ready, Firki… */}
+      {anyOther ? (
+        <input
+          value={filter}
+          onChange={(e) => setFilter(e.target.value)}
+          placeholder={t('filterPlaceholder')}
+          className="input-base"
+        />
       ) : null}
+      {others
+        .filter((o) => !f || o.groups.length > 0)
+        .map((o) => (
+          <section key={o.company} className="rounded-lg border border-neutral-300 bg-white p-3">
+            <h2 className="mb-2 text-base font-semibold text-neutral-900">{o.company}</h2>
+            {o.groups.length === 0 ? (
+              <p className="text-sm text-neutral-500">{t('noProductsYet')}</p>
+            ) : (
+              <div className="space-y-3">
+                {o.groups.map((g) => (
+                  <div key={g.group}>
+                    {o.groups.length > 1 || g.group.toUpperCase() !== o.company.toUpperCase() ? (
+                      <div className="mb-1 text-xs font-medium uppercase tracking-wide text-neutral-500">
+                        {g.group}
+                      </div>
+                    ) : null}
+                    <ul className="grid gap-x-4 gap-y-1 sm:grid-cols-2 xl:grid-cols-3">
+                      {g.skus.map((s) => (
+                        <li key={s.id} className="flex items-center gap-2">
+                          <span className="min-w-0 flex-1 truncate text-sm" title={s.design_name}>
+                            {s.design_name}
+                          </span>
+                          <div className="w-16 shrink-0">{qtyInput(s)}</div>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+        ))}
 
       <section className="rounded-lg border border-neutral-300 bg-white p-3">
         <label htmlFor="pad_notes" className="label-base">

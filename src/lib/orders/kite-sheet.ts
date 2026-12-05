@@ -6,8 +6,13 @@ import { parseKiteName } from './order-pad';
  * products by brand + cord + size taken from the product name, e.g.
  * "24 Carat 9/900 Mtr. 540B" → brand 24 Carat, 9 cord, 900 Mtr.
  * A product can show in more than one box (it's the same qty everywhere).
- * Products in no box are listed under "Other items".
+ * Rows with no product at all are hidden (they come back once the product
+ * is added). Every other kite product is listed after the sheet by company
+ * — Kite, Ready, Firki first — exactly as named in the product list.
  */
+
+/** Sections after the sheet, in this order; other companies follow A–Z. */
+const AFTER_SHEET = ['KITE', 'READY', 'FIRKI'];
 
 const BLACK = /\bbl\w*k\b/i;
 
@@ -163,51 +168,6 @@ export const KITE_SHEET: SheetBlockDef[] = [
       { label: 'Rocket 4/500 Gms', brands: ['Rocket'], at: '500 Gms|4' },
     ],
   },
-  {
-    title: 'Fibre',
-    cols: QTY,
-    rows: [
-      { label: 'Nani Button', name: /nani\s*button/i },
-      { label: 'Moti Button', name: /moti\s*button/i },
-      { label: '500 16-Pat', name: /16[\s-]*pat.*\b500\b|\b500\b.*16[\s-]*pat/i },
-      { label: '1000 NV', name: /\bnv\b.*1000|1000.*\bnv\b/i },
-      { label: '1000 16-Pat', name: /16[\s-]*pat.*1000|1000.*16[\s-]*pat/i },
-      { label: '2500 16-Pat', name: /16[\s-]*pat.*2500|2500.*16[\s-]*pat/i },
-      { label: '5000 16-Pat', name: /16[\s-]*pat.*5000|5000.*16[\s-]*pat/i },
-      { label: '5 Wood', name: /\b5\s*wood/i },
-      { label: '5 Steel', name: /\b5\s*steel/i },
-    ],
-  },
-  {
-    title: 'Khali',
-    cols: QTY,
-    rows: [
-      { label: '3.5 Un. Print', name: /3\.5\s*un/i },
-      { label: '4 Un. Amba', name: /4\s*un\.?\s*amba/i },
-      { label: '4 Un. Baval', name: /4\s*un\.?\s*baval/i },
-      { label: '4 Amba', name: /^4\s*amba/i },
-      { label: '4 Baval', name: /^4\s*baval/i },
-      { label: '5 Amba', name: /^5\s*amba/i },
-      { label: '5 Baval', name: /^5\s*baval/i },
-      { label: '4 Fibre Wood', name: /4\s*fibre\s*wood/i },
-      { label: '4 Fibre Steel', name: /4\s*fibre\s*steel/i },
-    ],
-  },
-  {
-    title: 'Ready',
-    cols: QTY,
-    rows: [
-      { label: 'Spoke', name: /spoke/i },
-      { label: 'Alu. Small', name: /alu\w*\.?\s*(small|nani)/i },
-      { label: 'Alu. Medium', name: /alu\w*\.?\s*medi/i },
-      { label: 'Alu. Big', name: /alu\w*\.?\s*big/i },
-      { label: 'Guddi', name: /guddi/i },
-      { label: 'Bulbul', name: /^pl\s+bulbul$/i },
-      { label: 'Lambi Virgin', name: /lambi\s*virgin/i },
-      { label: '300 Mtr', name: /^300\s*mtr/i },
-      { label: '300 Bhagwan', name: /bhagwan/i },
-    ],
-  },
 ];
 
 export interface SheetCell {
@@ -223,8 +183,8 @@ export interface SheetBlock {
 }
 export interface KiteSheet {
   blocks: SheetBlock[];
-  /** Products in no box, by group name. */
-  others: { group: string; skus: SkuOption[] }[];
+  /** Products in no box, by company → group (Kite, Ready, Firki first). */
+  others: { company: string; groups: { group: string; skus: SkuOption[] }[] }[];
 }
 
 /** Short label: "No.2", "Blk", "Lambi", "V Cone" (joined), or "" if none. */
@@ -248,7 +208,10 @@ function fullVariant(sku: SkuOption, rest: string): string {
   );
 }
 
-export function buildKiteSheet(skus: SkuOption[], groupName: (s: SkuOption) => string): KiteSheet {
+export function buildKiteSheet(
+  skus: SkuOption[],
+  categoryOf: (s: SkuOption) => { company: string; group: string },
+): KiteSheet {
   const parsed = skus.map((s) => ({ s, p: parseKiteName(s.design_name) }));
   const placed = new Set<string>();
 
@@ -292,20 +255,41 @@ export function buildKiteSheet(skus: SkuOption[], groupName: (s: SkuOption) => s
     }),
   }));
 
-  const others = new Map<string, SkuOption[]>();
+  const others = new Map<string, Map<string, SkuOption[]>>();
+  // Kite / Ready / Firki always get a section, even before products exist.
+  for (const c of ['Kite', 'Ready', 'Firki']) others.set(c, new Map());
   for (const s of skus) {
     if (placed.has(s.id)) continue;
-    const g = groupName(s) || '—';
-    others.set(g, [...(others.get(g) ?? []), s]);
+    const { company, group } = categoryOf(s);
+    const want = (company || '—').toUpperCase();
+    const cKey =
+      Array.from(others.keys()).find((k) => k.toUpperCase() === want) ?? (company || '—');
+    const byGroup = others.get(cKey) ?? new Map<string, SkuOption[]>();
+    const g = group || cKey;
+    byGroup.set(g, [...(byGroup.get(g) ?? []), s]);
+    others.set(cKey, byGroup);
   }
 
+  const rank = (c: string) => {
+    const i = AFTER_SHEET.indexOf(c.toUpperCase());
+    return i < 0 ? AFTER_SHEET.length : i;
+  };
+
   return {
-    blocks,
+    // Hide rows where no box has a product, and blocks left empty.
+    blocks: blocks
+      .map((b) => ({ ...b, rows: b.rows.filter((r) => r.cells.some((c) => c.skus.length > 0)) }))
+      .filter((b) => b.rows.length > 0),
     others: Array.from(others.entries())
-      .sort((a, b) => a[0].localeCompare(b[0]))
-      .map(([group, list]) => ({
-        group,
-        skus: list.sort((a, b) => a.design_name.localeCompare(b.design_name)),
+      .sort((a, b) => rank(a[0]) - rank(b[0]) || a[0].localeCompare(b[0]))
+      .map(([company, byGroup]) => ({
+        company,
+        groups: Array.from(byGroup.entries())
+          .sort((a, b) => a[0].localeCompare(b[0]))
+          .map(([group, list]) => ({
+            group,
+            skus: list.sort((x, y) => x.design_name.localeCompare(y.design_name)),
+          })),
       })),
   };
 }

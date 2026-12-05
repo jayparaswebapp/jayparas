@@ -957,7 +957,7 @@
       "pieces": "Pieces",
       "boxes": "Boxes",
       "boxHint": "Type pieces per box for each size you ordered. The order is saved in pieces.",
-      "filterPlaceholder": "Find product (e.g. Bear, Panda)…",
+      "filterPlaceholder": "Find product (e.g. PL, Fighter, Kham)…",
       "product": "Product",
       "cord": "{n} cord",
       "perBox": "pcs/box",
@@ -971,7 +971,8 @@
       "save": "Save order",
       "saving": "Saving…",
       "despatch": "Despatch on date",
-      "despatchNote": "Despatch:"
+      "despatchNote": "Despatch:",
+      "noProductsYet": "No products yet. Add them in Products with this company's group."
     }
   },
   "accounting": {
