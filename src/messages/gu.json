@@ -976,7 +976,9 @@
       "saving": "Saving…",
       "despatch": "Despatch on date",
       "despatchNote": "Despatch:",
-      "noProductsYet": "No products yet. Add them in Products with this company's group."
+      "noProductsYet": "No products yet. Add them in Products with this company's group.",
+      "itemCount": "{count, plural, one {# item} other {# items}}",
+      "enteredCount": "{count} entered"
     }
   },
   "accounting": {

@@ -35,6 +35,8 @@ export interface SheetColDef {
   label: string;
   /** "900 Mtr|9"; "*" = the row's own `at` / `name`. */
   key: string;
+  /** Other sizes counted in this box, e.g. 6 cord 2000 Mtr in 6/250 Gms. */
+  alt?: string[];
 }
 
 export interface SheetBlockDef {
@@ -47,10 +49,20 @@ export interface SheetBlockDef {
   wide?: boolean;
 }
 
+// 6 cord: 2000 Mtr is counted as 250 Gms and 4000 Mtr as 500 Gms.
+const SIX_CORD_ALT: Record<string, string[]> = {
+  '250 Gms': ['2000 Mtr|6'],
+  '500 Gms': ['4000 Mtr|6'],
+};
+
 const cords = (size: string, label: string) => ({
   label,
   span: 3,
-  cols: [6, 9, 12].map((c) => ({ label: String(c), key: `${size}|${c}` })),
+  cols: [6, 9, 12].map((c) => ({
+    label: String(c),
+    key: `${size}|${c}`,
+    alt: c === 6 ? SIX_CORD_ALT[size] : undefined,
+  })),
 });
 const G900 = cords('900 Mtr', '900 Mtr.');
 const G250 = cords('250 Gms', '250 Gms.');
@@ -124,6 +136,16 @@ export const KITE_SHEET: SheetBlockDef[] = [
       { label: 'Panda 3232', brands: ['Panda (2)'], at: '1000 Mtr|9' },
       { label: 'Baazigar', brands: ['Baazigar'], at: '900 Mtr|9' },
       { label: 'HP 1202', brands: ['HP'], at: '900 Mtr|9' },
+      { label: 'AK-56 No. 2', brands: ['AK-56'], at: '900 Mtr|9' },
+      { label: 'Bear V Cone 900', brands: ['Bear'], include: /v\s*cone/i, at: '900 Mtr|9' },
+      { label: 'Bear V Cone 1000', brands: ['Bear'], include: /v\s*cone/i, at: '1000 Mtr|9' },
+      {
+        label: 'Bear No. 5 1000',
+        brands: ['Bear'],
+        include: /no\.?\s*-?\s*5\b/i,
+        exclude: /v\s*cone/i,
+        at: '1000 Mtr|9',
+      },
     ],
   },
   {
@@ -236,7 +258,8 @@ export function buildKiteSheet(
             const [size] = key.split('|');
             key = `${size}|${row.cord}`;
           }
-          if (`${p.size}|${p.cord}` !== key) continue;
+          const actual = `${p.size}|${p.cord}`;
+          if (actual !== key && (row.cord !== undefined || !col.alt?.includes(actual))) continue;
           hits.push({
             sku: s,
             variant: shortVariant(p.rest),

@@ -57,6 +57,7 @@ export function OrderPad({
   const [notes, setNotes] = useState('');
   const [despatch, setDespatch] = useState('');
   const [filter, setFilter] = useState('');
+  const [openCo, setOpenCo] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     if (state?.ok) router.push(state.redirectTo ?? '/orders');
@@ -283,6 +284,10 @@ export function OrderPad({
       .filter((g) => g.skus.length > 0),
   }));
   const anyOther = sheet.others.some((o) => o.groups.length > 0);
+  // Company sections start closed; searching opens the ones that match.
+  const isOpen = (company: string) => (f ? true : openCo[company] === true);
+  const enteredIn = (o: { groups: { skus: SkuOption[] }[] }) =>
+    o.groups.reduce((a, g) => a + g.skus.filter((s) => num(qty[s.id]) > 0).length, 0);
 
   return (
     <form action={formAction} className="space-y-3 pb-24">
@@ -364,14 +369,16 @@ export function OrderPad({
         </section>
       ) : null}
 
-      {/* Main grid + Name list, side by side like the paper */}
-      <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_15rem]">
-        {main ? renderBlock(main, 0) : null}
+      {/* Main grid with the smaller blocks packed under it (no empty gaps);
+          the long Name list beside it, like the paper. */}
+      <div className="grid items-start gap-3 md:grid-cols-[minmax(0,1fr)_15rem]">
+        <div className="min-w-0 space-y-3">
+          {main ? renderBlock(main, 0) : null}
+          <div className="columns-1 gap-3 sm:columns-2 [&>*]:mb-3 [&>*]:break-inside-avoid">
+            {rest.map((b, i) => renderBlock(b, i + 2))}
+          </div>
+        </div>
         {side ? renderBlock(side, 1) : null}
-      </div>
-
-      <div className="grid items-start gap-3 sm:grid-cols-2 md:grid-cols-3">
-        {rest.map((b, i) => renderBlock(b, i + 2))}
       </div>
 
       {/* After the sheet: every other product, by company — Kite, Ready, Firki… */}
@@ -386,12 +393,32 @@ export function OrderPad({
       {others
         .filter((o) => !f || o.groups.length > 0)
         .map((o) => (
-          <section key={o.company} className="rounded-lg border border-neutral-300 bg-white p-3">
-            <h2 className="mb-2 text-base font-semibold text-neutral-900">{o.company}</h2>
-            {o.groups.length === 0 ? (
-              <p className="text-sm text-neutral-500">{t('noProductsYet')}</p>
+          <section key={o.company} className="rounded-lg border border-neutral-300 bg-white">
+            <button
+              type="button"
+              onClick={() => setOpenCo((c) => ({ ...c, [o.company]: !c[o.company] }))}
+              aria-expanded={isOpen(o.company)}
+              className="flex w-full items-center gap-3 px-3 py-2 text-left"
+            >
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded border border-neutral-400 text-base font-bold leading-none text-neutral-700">
+                {isOpen(o.company) ? '−' : '+'}
+              </span>
+              <span className="flex-1 text-base font-semibold text-neutral-900">{o.company}</span>
+              <span className="text-xs text-neutral-500">
+                {t('itemCount', { count: o.groups.reduce((a, g) => a + g.skus.length, 0) })}
+                {enteredIn(o) > 0 ? (
+                  <span className="ml-2 rounded bg-emerald-100 px-1.5 py-0.5 font-medium text-emerald-800">
+                    {t('enteredCount', { count: enteredIn(o) })}
+                  </span>
+                ) : null}
+              </span>
+            </button>
+            {!isOpen(o.company) ? null : o.groups.length === 0 ? (
+              <p className="border-t border-neutral-200 p-3 text-sm text-neutral-500">
+                {t('noProductsYet')}
+              </p>
             ) : (
-              <div className="space-y-3">
+              <div className="space-y-3 border-t border-neutral-200 p-3">
                 {o.groups.map((g) => (
                   <div key={g.group}>
                     {o.groups.length > 1 || g.group.toUpperCase() !== o.company.toUpperCase() ? (
