@@ -394,14 +394,17 @@ export function InvoiceForm({
       const qty = num(l.qty);
       const rate = num(l.rate);
       const disc = num(l.discount_pct);
-      const lineSubtotal = round2(qty * rate * (1 - disc / 100));
+      const lineAmount = round2(qty * rate * (1 - disc / 100));
       const lineDiscount = round2(qty * rate * (disc / 100));
-      subtotal += lineSubtotal;
       discount += lineDiscount;
+      // Kite prices include GST: the amount is what the party pays and GST is
+      // taken out of it (taxable = amount × 100 / (100 + GST%)).
+      const gstPct = showGst ? num(l.gst_pct) : 0;
+      const taxable = gstPct > 0 ? round2((lineAmount * 100) / (100 + gstPct)) : lineAmount;
+      subtotal += taxable;
       if (showGst) {
-        const gstPct = num(l.gst_pct);
         if (gstPct > 0) {
-          const tax = round2(lineSubtotal * (gstPct / 100));
+          const tax = round2(lineAmount - taxable);
           if (intraState) {
             const half = round2(tax / 2);
             cgst += half;
@@ -766,9 +769,8 @@ export function InvoiceForm({
                 const rate = num(l.rate);
                 const disc = num(l.discount_pct);
                 const effectiveRate = round2(rate * (1 - disc / 100));
-                const lineSubtotal = round2(qty * effectiveRate);
-                const lineTax = showGst ? round2((lineSubtotal * num(l.gst_pct)) / 100) : 0;
-                const lineTotal = round2(lineSubtotal + lineTax);
+                // GST is inside the price, so the line total is qty × rate − discount.
+                const lineTotal = round2(qty * rate * (1 - disc / 100));
                 return (
                   <tr key={idx} className="border-t border-neutral-100 align-middle">
                     <td className="px-2 py-1 text-center text-xs text-neutral-400">{idx + 1}</td>

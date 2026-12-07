@@ -183,10 +183,9 @@ export function OrderForm({
   }
 
   const showGst = businessLine === 'kite';
-  const lineAmount = (l: OrderLineValues) => {
-    const sub = round2(num(l.qty) * l.rate * (1 - l.discount_pct / 100));
-    return showGst ? round2(sub * (1 + l.gst_pct / 100)) : sub;
-  };
+  // Kite prices include GST: the amount is qty × rate − discount.
+  const lineAmount = (l: OrderLineValues) =>
+    round2(num(l.qty) * l.rate * (1 - l.discount_pct / 100));
   const total = round2(lines.reduce((a, l) => a + lineAmount(l), 0));
 
   const payload = JSON.stringify({

@@ -110,9 +110,8 @@ export function OrderPad({
       const s = skuById.get(id)!;
       const pieces = piecesOf(id);
       const p = priceOf(s);
-      const amount = round2(
-        round2(pieces * p.rate * (1 - p.discount_pct / 100)) * (1 + p.gst_pct / 100),
-      );
+      // Kite prices include GST: the amount is qty × rate − discount.
+      const amount = round2(pieces * p.rate * (1 - p.discount_pct / 100));
       return { s, pieces, p, amount };
     })
     .filter((l) => l.pieces > 0);
