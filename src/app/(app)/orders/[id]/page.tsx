@@ -218,7 +218,11 @@ function DetailView({
       ? `${order.customer.business_name} — ${order.customer.full_name}`
       : order.customer.full_name
     : '—';
-  const canEdit = order.status === 'new';
+  // Editable until billed; kite orders open on the order pad.
+  const canEdit =
+    ['new', 'packing', 'ready'].includes(order.status) &&
+    lines.every((l) => Number(l.qty_billed) === 0 && Number(l.qty_moved) === 0) &&
+    (kite || order.status === 'new');
   // Packing is open until the order is billed or cancelled.
   const canPack = ['new', 'packing', 'ready'].includes(order.status);
   const hasShort = lines.some(
@@ -237,7 +241,10 @@ function DetailView({
         subtitle={party + (order.customer?.city ? ` · ${order.customer.city}` : '')}
         action={
           canEdit ? (
-            <Link href={`/orders/${order.id}?edit=1`} className="btn-primary !w-auto px-4">
+            <Link
+              href={kite ? `/orders/pad?order=${order.id}` : `/orders/${order.id}?edit=1`}
+              className="btn-primary !w-auto px-4"
+            >
               {tD('edit')}
             </Link>
           ) : null

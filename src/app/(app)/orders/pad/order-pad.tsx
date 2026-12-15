@@ -32,11 +32,23 @@ function round2(n: number): number {
  * Each box is linked to its product; a product in two boxes shares one qty.
  * Everything else is listed after the sheet by company (Kite, Ready, Firki…).
  */
+/** An order being edited: its party, notes and lines as booked. */
+export interface PadInitialOrder {
+  id: string;
+  customer_id: string;
+  notes: string;
+  lines: Record<
+    string,
+    { qty: number; rate: number; discount_pct: number; gst_pct: number; hsn_code: string }
+  >;
+}
+
 export function OrderPad({
   customers,
   skus,
   kitePricing,
   companyNames,
+  initial,
   locale,
 }: {
   customers: CustomerOption[];
@@ -44,17 +56,21 @@ export function OrderPad({
   kitePricing: KitePricing;
   /** kite company id → name. */
   companyNames: Record<string, string>;
+  /** Editing an existing order (quantities filled, booked prices kept). */
+  initial?: PadInitialOrder;
   locale: Locale;
 }) {
   const t = useTranslations('orders.pad');
   const router = useRouter();
   const [state, formAction] = useFormState<ActionResult | null, FormData>(saveOrderAction, null);
 
-  const [customerId, setCustomerId] = useState('');
+  const [customerId, setCustomerId] = useState(initial?.customer_id ?? '');
   const [mode, setMode] = useState<Mode>('pcs');
-  const [qty, setQty] = useState<Record<string, string>>({});
+  const [qty, setQty] = useState<Record<string, string>>(() =>
+    Object.fromEntries(Object.entries(initial?.lines ?? {}).map(([id, l]) => [id, String(l.qty)])),
+  );
   const [perBox, setPerBox] = useState<Record<string, string>>({});
-  const [notes, setNotes] = useState('');
+  const [notes, setNotes] = useState(initial?.notes ?? '');
   const [despatch, setDespatch] = useState('');
   const [filter, setFilter] = useState('');
   const [openCo, setOpenCo] = useState<Record<string, boolean>>({});
@@ -93,6 +109,17 @@ export function OrderPad({
 
   function priceOf(s: SkuOption) {
     const g = groupOf(s);
+    // Editing: a line already on the order keeps its booked price (unless
+    // the party was changed); new lines get today's price.
+    const booked = initial?.lines[s.id];
+    if (booked && customerId === initial?.customer_id) {
+      return {
+        rate: booked.rate,
+        discount_pct: booked.discount_pct,
+        hsn_code: booked.hsn_code,
+        gst_pct: booked.gst_pct,
+      };
+    }
     return {
       rate: s.price,
       discount_pct: g ? kiteDiscountFor(kitePricing, customerId, g.company_id) : 0,
@@ -131,6 +158,7 @@ export function OrderPad({
     .slice(0, 500);
 
   const payload = JSON.stringify({
+    ...(initial ? { id: initial.id } : {}),
     business_line: 'kite',
     customer_id: customerId,
     notes: fullNotes,
@@ -472,13 +500,13 @@ export function OrderPad({
           <div className="ml-auto">
             {lines.length > 0 && customerId && missingBoxSize.length === 0 ? (
               <SubmitButton
-                label={t('save')}
+                label={initial ? t('saveChanges') : t('save')}
                 pendingLabel={t('saving')}
                 className="btn-primary !w-auto px-6"
               />
             ) : (
               <button type="button" disabled className="btn-primary !w-auto px-6 opacity-50">
-                {t('save')}
+                {initial ? t('saveChanges') : t('save')}
               </button>
             )}
           </div>

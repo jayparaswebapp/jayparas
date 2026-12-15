@@ -979,7 +979,10 @@
       "despatchNote": "Despatch:",
       "noProductsYet": "No products yet. Add them in Products with this company's group.",
       "itemCount": "{count, plural, one {# item} other {# items}}",
-      "enteredCount": "{count} entered"
+      "enteredCount": "{count} entered",
+      "editTitle": "Edit order {order}",
+      "editIntro": "Change quantities or add items. Items already on the order keep their booked price; packed items stay packed.",
+      "saveChanges": "Save changes"
     }
   },
   "accounting": {
