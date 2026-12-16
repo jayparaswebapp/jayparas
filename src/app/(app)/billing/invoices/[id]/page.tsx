@@ -15,6 +15,9 @@ import {
   type SkuOption,
 } from '../invoice-form';
 import { InvoiceActions } from './invoice-actions';
+import { EwaybillPanel } from './ewaybill-panel';
+import { EWB_LIMIT, checkEwb, type EwbProblem } from '@/lib/billing/ewaybill';
+import { loadEwbData, type EwbData } from '@/lib/billing/ewaybill-load';
 
 export const dynamic = 'force-dynamic';
 
@@ -184,7 +187,16 @@ export default async function InvoiceDetailPage({ params }: { params: { id: stri
     );
   }
 
-  return <ReadonlyView invoice={invoice} lines={lines} locale={locale} canWrite={canWrite} />;
+  // E-way bill (kite tax invoice, issued) — owner / supervisor.
+  let ewb: { data: EwbData; problems: EwbProblem[] } | null = null;
+  if (canWrite && invoice.business_line === 'kite' && invoice.status === 'issued') {
+    const data = await loadEwbData(supabase, invoice.id);
+    if (data) ewb = { data, problems: checkEwb(data.inv, data.lines, data.seller, data.buyer) };
+  }
+
+  return (
+    <ReadonlyView invoice={invoice} lines={lines} locale={locale} canWrite={canWrite} ewb={ewb} />
+  );
 }
 
 function DraftView({
@@ -228,11 +240,13 @@ function ReadonlyView({
   lines,
   locale,
   canWrite,
+  ewb,
 }: {
   invoice: InvoiceRow;
   lines: LineRow[];
   locale: Locale;
   canWrite: boolean;
+  ewb?: { data: EwbData; problems: EwbProblem[] } | null;
 }) {
   const t = useTranslations('billing.invoices');
   const tDet = useTranslations('billing.invoices.detail');
@@ -280,6 +294,26 @@ function ReadonlyView({
           </span>
         ) : null}
       </div>
+
+      {ewb ? (
+        <EwaybillPanel
+          invoiceId={invoice.id}
+          values={{
+            trans_mode: ewb.data.inv.trans_mode,
+            vehicle_no: ewb.data.inv.vehicle_no,
+            transporter_name: ewb.data.inv.transporter_name,
+            transporter_id: ewb.data.inv.transporter_id,
+            trans_doc_no: ewb.data.inv.trans_doc_no,
+            trans_doc_date: ewb.data.inv.trans_doc_date,
+            trans_distance_km: ewb.data.inv.trans_distance_km,
+            ewb_no: ewb.data.ewb_no,
+            ewb_date: ewb.data.ewb_date,
+          }}
+          problems={ewb.problems}
+          needed={Number(invoice.grand_total) >= EWB_LIMIT}
+          canDownload
+        />
+      ) : null}
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Snapshot title={tDet('from')} snap={invoice.seller_snapshot} />

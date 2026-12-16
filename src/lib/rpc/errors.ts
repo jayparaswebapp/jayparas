@@ -86,6 +86,8 @@ export const RPC_ERROR_KEYS = [
   'order_nothing_packed',
   'place_of_supply_required',
   'party_state_required',
+  'ewb_no_invalid',
+  'invoice_cancelled',
   'invalid_input',
 ] as const;
 
@@ -168,6 +170,8 @@ const RPC_TO_I18N: Record<RpcErrorKey, string> = {
   order_nothing_packed: 'orders.errors.nothingPacked',
   place_of_supply_required: 'billing.invoices.errors.placeOfSupplyRequired',
   party_state_required: 'orders.errors.partyStateRequired',
+  ewb_no_invalid: 'billing.ewb.errors.ewbNo',
+  invoice_cancelled: 'billing.ewb.errors.cancelled',
   invalid_input: 'common.errors.invalidInput',
 };
 

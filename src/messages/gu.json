@@ -507,7 +507,10 @@
         "signatoryLabel": "Authorised Signatory",
         "printNowButton": "પ્રિન્ટ કરો",
         "backButton": "પાછા",
-        "revisedMark": "REVISED {n}"
+        "revisedMark": "REVISED {n}",
+        "ewbNoLabel": "E-way Bill No.",
+        "vehicleNoLabel": "Vehicle No.",
+        "transportLabel": "Transport"
       },
       "errors": {
         "customerRequired": "ગ્રાહક પસંદ કરો",
@@ -858,6 +861,58 @@
           "forLabel": "For",
           "signatoryLabel": "Authorised Signatory"
         }
+      }
+    },
+    "ewb": {
+      "title": "E-way bill",
+      "neededBadge": "Needed — bill is ₹50,000 or more",
+      "optionalBadge": "Below ₹50,000 — optional",
+      "ewbBadge": "EWB {no}",
+      "step1": "1. Transport details",
+      "mode": "Transport by",
+      "modeRoad": "Road",
+      "modeRail": "Rail",
+      "modeAir": "Air",
+      "modeShip": "Ship",
+      "distance": "Distance (km)",
+      "vehicleNo": "Vehicle no.",
+      "transporterName": "Transporter name",
+      "transporterId": "Transporter ID (GSTIN)",
+      "transporterIdPh": "15 characters",
+      "lrNo": "LR no.",
+      "lrDate": "LR date",
+      "docNo": "RR / AWB / BL no.",
+      "docDate": "Document date",
+      "roadHint": "By road: give the vehicle no., or the transporter ID if the transporter will add the vehicle later. Distance is the road distance from Valsad to the party.",
+      "otherHint": "Rail / air / ship: the document no. and date are required.",
+      "step2": "2. Make the e-way bill",
+      "download": "Download e-way bill file",
+      "openPortal": "Open e-way bill portal ↗",
+      "uploadHint": "On the portal: log in → e-Waybill → Generate Bulk → choose this file → Upload & Generate. Save transport details first.",
+      "step3": "3. E-way bill number from the portal",
+      "ewbNo": "E-way bill no.",
+      "ewbDate": "E-way bill date",
+      "save": "Save",
+      "saving": "Saving…",
+      "saved": "Saved.",
+      "problems": {
+        "notNumbered": "The bill has no number yet.",
+        "sellerGstin": "Your GSTIN is missing or wrong in Company settings.",
+        "sellerPincode": "Your PIN code is missing in Company settings.",
+        "sellerState": "Your state is missing in Company settings.",
+        "buyerPincode": "The party's PIN code is missing — add it in Parties.",
+        "buyerState": "The bill has no place of supply / the party has no state.",
+        "buyerGstinState": "The party's GSTIN doesn't match its state — check the party.",
+        "hsn": "Some items have no HSN code — set it on the product group in Kite setup.",
+        "distance": "Type the distance in km.",
+        "vehicleOrTransporter": "By road: type the vehicle no. or the transporter ID.",
+        "transDoc": "Type the transport document no. and date."
+      },
+      "errors": {
+        "ewbNo": "E-way bill no. is 12 digits.",
+        "transporterId": "Transporter ID is the 15-character GSTIN / TRANSIN.",
+        "distance": "Distance must be a whole number of km (up to 4000).",
+        "cancelled": "This bill is cancelled."
       }
     }
   },

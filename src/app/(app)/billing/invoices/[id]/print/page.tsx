@@ -18,6 +18,10 @@ interface InvoiceRow {
   invoice_date: string;
   place_of_supply: string | null;
   intra_state: boolean | null;
+  ewb_no: string | null;
+  vehicle_no: string | null;
+  transporter_name: string | null;
+  trans_doc_no: string | null;
   notes: string | null;
   terms: string | null;
   subtotal: number;
@@ -63,7 +67,7 @@ export default async function InvoicePrintPage({ params }: { params: { id: strin
   const { data: inv } = await supabase
     .from('invoices')
     .select(
-      'id, invoice_number, business_line, status, revision, invoice_date, place_of_supply, intra_state, notes, terms, subtotal, discount_total, cgst_total, sgst_total, igst_total, packing_charges, delivery_charges, round_off, grand_total, customer_snapshot, seller_snapshot',
+      'id, invoice_number, business_line, status, revision, invoice_date, place_of_supply, intra_state, ewb_no, vehicle_no, transporter_name, trans_doc_no, notes, terms, subtotal, discount_total, cgst_total, sgst_total, igst_total, packing_charges, delivery_charges, round_off, grand_total, customer_snapshot, seller_snapshot',
     )
     .eq('id', params.id)
     .is('deleted_at', null)
@@ -294,6 +298,32 @@ function PrintView({
                   <tr>
                     <td className="py-0.5 text-neutral-600">{t('placeOfSupplyLabel')}</td>
                     <td className="py-0.5">: {invoice.place_of_supply}</td>
+                  </tr>
+                ) : null}
+                {invoice.ewb_no ? (
+                  <tr>
+                    <td className="py-0.5 text-neutral-600">{t('ewbNoLabel')}</td>
+                    <td className="py-0.5 font-mono font-semibold">: {invoice.ewb_no}</td>
+                  </tr>
+                ) : null}
+                {invoice.vehicle_no ? (
+                  <tr>
+                    <td className="py-0.5 text-neutral-600">{t('vehicleNoLabel')}</td>
+                    <td className="py-0.5">: {invoice.vehicle_no}</td>
+                  </tr>
+                ) : null}
+                {invoice.transporter_name || invoice.trans_doc_no ? (
+                  <tr>
+                    <td className="py-0.5 text-neutral-600">{t('transportLabel')}</td>
+                    <td className="py-0.5">
+                      :{' '}
+                      {[
+                        invoice.transporter_name,
+                        invoice.trans_doc_no ? `LR ${invoice.trans_doc_no}` : '',
+                      ]
+                        .filter(Boolean)
+                        .join(' · ')}
+                    </td>
                   </tr>
                 ) : null}
               </tbody>

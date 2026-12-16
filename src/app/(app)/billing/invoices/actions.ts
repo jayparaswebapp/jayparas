@@ -263,3 +263,57 @@ export async function deleteInvoiceDraftAction(
   revalidatePath('/billing/invoices');
   redirect('/billing/invoices');
 }
+
+// ---- E-way bill: transport details + e-way bill number on a bill ----------
+const EwbSchema = z.object({
+  id: z.string().uuid(),
+  trans_mode: z.enum(['1', '2', '3', '4']),
+  vehicle_no: z.string().trim().max(20).optional().default(''),
+  transporter_name: z.string().trim().max(100).optional().default(''),
+  transporter_id: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .refine((v) => v === '' || /^[0-9]{2}[A-Z0-9]{13}$/.test(v), 'billing.ewb.errors.transporterId')
+    .optional()
+    .default(''),
+  trans_doc_no: z.string().trim().max(15).optional().default(''),
+  trans_doc_date: z.string().trim().optional().default(''),
+  trans_distance_km: z
+    .string()
+    .trim()
+    .refine(
+      (v) => v === '' || (/^\d+$/.test(v) && Number(v) <= 4000),
+      'billing.ewb.errors.distance',
+    )
+    .optional()
+    .default(''),
+  ewb_no: z
+    .string()
+    .transform((v) => v.replace(/\s/g, ''))
+    .refine((v) => v === '' || /^\d{12}$/.test(v), 'billing.ewb.errors.ewbNo')
+    .optional()
+    .default(''),
+  ewb_date: z.string().trim().optional().default(''),
+});
+
+export async function saveEwaybillAction(
+  _prev: ActionResult | null,
+  formData: FormData,
+): Promise<ActionResult> {
+  await requireRole(['super_admin', 'supervisor']);
+  const parsed = EwbSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) {
+    const msg = parsed.error.issues[0]?.message ?? '';
+    return {
+      ok: false,
+      messageKey: msg.startsWith('billing.') ? msg : 'common.errors.invalidInput',
+    };
+  }
+  const { id, ...data } = parsed.data;
+  const supabase = createClient();
+  const { error } = await supabase.rpc('save_invoice_ewaybill', { p_id: id, p_data: data });
+  if (error) return { ok: false, messageKey: rpcErrorMessageKey(error) };
+  revalidatePath(`/billing/invoices/${id}`);
+  return { ok: true };
+}
